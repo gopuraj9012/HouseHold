@@ -17,7 +17,7 @@ public class ProvidersController(AppDbContext db) : ApiControllerBase
     public record ProviderDto(
         Guid Id, string FullName, string? Bio, string? PhotoUrl, int YearsOfExperience, int ServiceRadiusKm,
         double? Latitude, double? Longitude, string ApprovalStatus, decimal AvgRating, int ReviewCount, bool IsPremium,
-        IReadOnlyList<CategoryRef> Categories, double? DistanceKm);
+        IReadOnlyList<CategoryRef> Categories, double? DistanceKm, DateTime? PremiumUntil);
 
     public record UpdateProfileRequest(
         [MaxLength(1000)] string? Bio,
@@ -100,5 +100,5 @@ public class ProvidersController(AppDbContext db) : ApiControllerBase
         p.UserId, p.FullName, p.Bio, p.PhotoUrl, p.YearsOfExperience, p.ServiceRadiusKm,
         p.Location?.Y, p.Location?.X, p.ApprovalStatus.ToString(), p.AvgRating, p.ReviewCount, p.IsPremium,
         p.Categories.Where(c => c.Category != null).Select(c => new CategoryRef(c.CategoryId, c.Category!.Name)).OrderBy(c => c.Name).ToList(),
-        distanceKm);
+        distanceKm, p.PremiumUntil);
 }

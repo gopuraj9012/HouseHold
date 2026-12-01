@@ -12,6 +12,8 @@ public class ApiFactory : WebApplicationFactory<Program>
     private readonly string _db = $"tests-{Guid.NewGuid()}";
 
     public int FreeQuotesPerMonth { get; init; } = 10;
+    public const string RazorpayWebhookSecret = "rzp-webhook-test-secret";
+    public const string StripeWebhookSecret = "whsec_test_secret";
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -19,6 +21,9 @@ public class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Jwt:Key", "test-key-0123456789abcdef0123456789abcdef");
         builder.UseSetting("ConnectionStrings:Default", "Server=unused");
         builder.UseSetting("Marketplace:FreeQuotesPerMonth", FreeQuotesPerMonth.ToString());
+        builder.UseSetting("Payments:AllowSimulated", "true");
+        builder.UseSetting("Payments:Razorpay:WebhookSecret", RazorpayWebhookSecret);
+        builder.UseSetting("Payments:Stripe:WebhookSecret", StripeWebhookSecret);
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<DbContextOptions<AppDbContext>>();

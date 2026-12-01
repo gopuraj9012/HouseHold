@@ -114,9 +114,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         {
             e.Property(p => p.Amount).HasPrecision(12, 2);
             e.Property(p => p.Commission).HasPrecision(12, 2);
+            e.Property(p => p.ProviderShare).HasPrecision(12, 2);
             e.Property(p => p.Currency).HasMaxLength(3);
+            e.Property(p => p.GatewayRef).HasMaxLength(200);
+            e.Property(p => p.GatewayPaymentId).HasMaxLength(200);
+            e.Property(p => p.FailureReason).HasMaxLength(500);
+            e.HasOne<AppUser>().WithMany().HasForeignKey(p => p.PayerId).OnDelete(DeleteBehavior.NoAction);
             e.HasOne<Job>().WithMany().HasForeignKey(p => p.JobId).OnDelete(DeleteBehavior.NoAction);
             e.HasOne<Quote>().WithMany().HasForeignKey(p => p.QuoteId).OnDelete(DeleteBehavior.NoAction);
+            e.HasIndex(p => new { p.Gateway, p.GatewayRef });
+            e.HasIndex(p => p.JobId);
         });
 
         b.Entity<Subscription>(e =>
@@ -127,7 +134,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         b.Entity<Report>(e =>
         {
             e.HasOne<AppUser>().WithMany().HasForeignKey(r => r.ReporterId).OnDelete(DeleteBehavior.NoAction);
+            e.Property(r => r.Reason).HasMaxLength(1000);
+            e.Property(r => r.AdminNote).HasMaxLength(1000);
             e.HasIndex(r => r.Status);
+            e.HasIndex(r => new { r.ReporterId, r.TargetType, r.TargetId });
         });
 
         b.Entity<Category>().HasData(SeedData.Categories);

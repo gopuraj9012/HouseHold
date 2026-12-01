@@ -225,6 +225,9 @@ namespace HouseHold.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateOnly?>("PreferredDate")
                         .HasColumnType("date");
 
@@ -328,16 +331,41 @@ namespace HouseHold.Infrastructure.Persistence.Migrations
                         .HasMaxLength(3)
                         .HasColumnType("nvarchar(3)");
 
+                    b.Property<string>("FailureReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<int>("Gateway")
                         .HasColumnType("int");
 
-                    b.Property<string>("GatewayRef")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<string>("GatewayPaymentId")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
-                    b.Property<Guid>("JobId")
+                    b.Property<string>("GatewayRef")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid?>("JobId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("QuoteId")
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("PayerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ProviderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("ProviderShare")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<int>("Purpose")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("QuoteId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("Status")
@@ -347,7 +375,11 @@ namespace HouseHold.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("JobId");
 
+                    b.HasIndex("PayerId");
+
                     b.HasIndex("QuoteId");
+
+                    b.HasIndex("Gateway", "GatewayRef");
 
                     b.ToTable("Payments");
                 });
@@ -397,6 +429,9 @@ namespace HouseHold.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("PhotoUrl")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("PremiumUntil")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("ReviewCount")
                         .HasColumnType("int");
@@ -463,15 +498,23 @@ namespace HouseHold.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("AdminNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Reason")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<Guid>("ReporterId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<Guid?>("ResolvedBy")
                         .HasColumnType("uniqueidentifier");
@@ -487,9 +530,9 @@ namespace HouseHold.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ReporterId");
-
                     b.HasIndex("Status");
+
+                    b.HasIndex("ReporterId", "TargetType", "TargetId");
 
                     b.ToTable("Reports");
                 });
@@ -878,14 +921,18 @@ namespace HouseHold.Infrastructure.Persistence.Migrations
                     b.HasOne("HouseHold.Domain.Entities.Job", null)
                         .WithMany()
                         .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("HouseHold.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("PayerId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("HouseHold.Domain.Entities.Quote", null)
                         .WithMany()
                         .HasForeignKey("QuoteId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
                 });
 
             modelBuilder.Entity("HouseHold.Domain.Entities.ProviderCategory", b =>

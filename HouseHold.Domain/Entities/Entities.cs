@@ -31,6 +31,7 @@ public class ProviderProfile
     public decimal AvgRating { get; set; }
     public int ReviewCount { get; set; }
     public bool IsPremium { get; set; }
+    public DateTime? PremiumUntil { get; set; }
     public List<ProviderCategory> Categories { get; set; } = new();
 }
 
@@ -76,6 +77,7 @@ public class Job : Entity
     public JobStatus Status { get; set; } = JobStatus.Open;
     public Guid? AssignedProviderId { get; set; }
     public DateTime? CompletedAt { get; set; }
+    public DateTime? PaidAt { get; set; }
     public List<JobPhoto> Photos { get; set; } = new();
     public List<Quote> Quotes { get; set; } = new();
 }
@@ -128,14 +130,24 @@ public class Review : Entity
 
 public class Payment : Entity
 {
-    public Guid JobId { get; set; }
-    public Guid QuoteId { get; set; }
+    public PaymentPurpose Purpose { get; set; } = PaymentPurpose.Job;
+    public Guid PayerId { get; set; }
+    public Guid? JobId { get; set; }
+    public Guid? QuoteId { get; set; }
+    /// <summary>The provider who earns from a job payment, or who buys Premium.</summary>
+    public Guid? ProviderId { get; set; }
     public PaymentGateway Gateway { get; set; }
+    /// <summary>Razorpay order id or Stripe Checkout session id.</summary>
     public string? GatewayRef { get; set; }
+    /// <summary>Razorpay payment id or Stripe payment intent id, set once paid.</summary>
+    public string? GatewayPaymentId { get; set; }
     public decimal Amount { get; set; }
     public string Currency { get; set; } = "INR";
     public decimal Commission { get; set; }
+    public decimal ProviderShare { get; set; }
     public PaymentStatus Status { get; set; } = PaymentStatus.Pending;
+    public DateTime? PaidAt { get; set; }
+    public string? FailureReason { get; set; }
 }
 
 public class Subscription : Entity
@@ -156,4 +168,6 @@ public class Report : Entity
     public string Reason { get; set; } = "";
     public ReportStatus Status { get; set; } = ReportStatus.Open;
     public Guid? ResolvedBy { get; set; }
+    public DateTime? ResolvedAt { get; set; }
+    public string? AdminNote { get; set; }
 }
