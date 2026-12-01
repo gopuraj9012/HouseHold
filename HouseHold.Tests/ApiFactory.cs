@@ -11,11 +11,14 @@ public class ApiFactory : WebApplicationFactory<Program>
 {
     private readonly string _db = $"tests-{Guid.NewGuid()}";
 
+    public int FreeQuotesPerMonth { get; init; } = 10;
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("Jwt:Key", "test-key-0123456789abcdef0123456789abcdef");
         builder.UseSetting("ConnectionStrings:Default", "Server=unused");
+        builder.UseSetting("Marketplace:FreeQuotesPerMonth", FreeQuotesPerMonth.ToString());
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<DbContextOptions<AppDbContext>>();

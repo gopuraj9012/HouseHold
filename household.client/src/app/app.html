@@ -1,13 +1,43 @@
-<mat-toolbar color="primary" class="toolbar">
+<mat-toolbar class="toolbar">
   <a routerLink="/" class="brand">HouseHold</a>
+  <nav class="nav hide-sm">
+    @switch (auth.user()?.role) {
+      @case ('Client') {
+        <a mat-button routerLink="/my-jobs" routerLinkActive="active">My jobs</a>
+        <a mat-button routerLink="/providers" routerLinkActive="active">Find pros</a>
+      }
+      @case ('Provider') {
+        <a mat-button routerLink="/find-jobs" routerLinkActive="active">Find jobs</a>
+        <a mat-button routerLink="/my-work" routerLinkActive="active">My work</a>
+      }
+      @case ('Admin') {
+        <a mat-button routerLink="/admin/approvals" routerLinkActive="active">Approvals</a>
+      }
+    }
+    @if (auth.isLoggedIn()) { <a mat-button routerLink="/messages" routerLinkActive="active">Messages</a> }
+  </nav>
   <span class="spacer"></span>
   @if (auth.user(); as user) {
-    <button mat-button [matMenuTriggerFor]="menu" class="user-btn">
+    <button mat-button [matMenuTriggerFor]="menu" class="user-btn" aria-label="Account menu">
       <mat-icon>account_circle</mat-icon>
       <span class="hide-xs">{{ user.fullName }}</span>
     </button>
     <mat-menu #menu="matMenu">
       <a mat-menu-item routerLink="/dashboard">Dashboard</a>
+      @switch (user.role) {
+        @case ('Client') {
+          <a mat-menu-item routerLink="/jobs/new">Post a job</a>
+          <a mat-menu-item routerLink="/my-jobs">My jobs</a>
+          <a mat-menu-item routerLink="/providers">Find pros</a>
+        }
+        @case ('Provider') {
+          <a mat-menu-item routerLink="/find-jobs">Find jobs</a>
+          <a mat-menu-item routerLink="/my-work">My work</a>
+          <a mat-menu-item routerLink="/profile">My profile</a>
+        }
+        @case ('Admin') { <a mat-menu-item routerLink="/admin/approvals">Approvals</a> }
+      }
+      <a mat-menu-item routerLink="/messages">Messages</a>
       <button mat-menu-item (click)="logout()">Log out</button>
     </mat-menu>
   } @else {

@@ -74,6 +74,8 @@ public class Job : Entity
     public decimal? BudgetMax { get; set; }
     public string Currency { get; set; } = "INR";
     public JobStatus Status { get; set; } = JobStatus.Open;
+    public Guid? AssignedProviderId { get; set; }
+    public DateTime? CompletedAt { get; set; }
     public List<JobPhoto> Photos { get; set; } = new();
     public List<Quote> Quotes { get; set; } = new();
 }
@@ -87,6 +89,7 @@ public class JobPhoto : Entity
 public class Quote : Entity
 {
     public Guid JobId { get; set; }
+    public Job? Job { get; set; }
     public Guid ProviderId { get; set; }
     public decimal Price { get; set; }
     public string Currency { get; set; } = "INR";
@@ -98,6 +101,7 @@ public class Quote : Entity
 public class Conversation : Entity
 {
     public Guid JobId { get; set; }
+    public Job? Job { get; set; }
     public Guid ClientId { get; set; }
     public Guid ProviderId { get; set; }
     public List<Message> Messages { get; set; } = new();

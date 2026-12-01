@@ -1,0 +1,127 @@
+@if (notFound()) {
+  <p>This job isn't available.</p>
+} @else if (job(); as j) {
+  <div class="row-between">
+    <h1 class="page-title">{{ j.title }}</h1>
+    <span class="badge" [class]="'status-' + j.status.toLowerCase()">{{ label[j.status] }}</span>
+  </div>
+  <p class="muted">
+    {{ j.categoryName }} · {{ j.addressLine ? j.addressLine + ', ' : '' }}{{ j.city }}
+    @if (j.preferredDate) { · preferred {{ j.preferredDate | date: 'mediumDate' }} }
+    · {{ budgetText(j) }}
+  </p>
+  <p class="pre">{{ j.description }}</p>
+
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+
+  <!-- Client view -->
+  @if (isOwner()) {
+    @if (j.status === 'Open' || j.status === 'Booked') {
+      <button mat-stroked-button (click)="cancel()" [disabled]="busy()">Cancel job</button>
+    }
+
+    <h2 class="section-title">Quotes ({{ quotes().length }})</h2>
+    <div class="card-list">
+      @for (q of quotes(); track q.id) {
+        <mat-card appearance="outlined">
+          <mat-card-content>
+            <div class="row-between">
+              <a [routerLink]="['/providers', q.providerId]"><strong>{{ q.providerName }}</strong></a>
+              <strong class="price">{{ price(q) }}</strong>
+            </div>
+            <div class="muted">
+              ★ {{ q.providerReviewCount ? q.providerRating.toFixed(1) + ' (' + q.providerReviewCount + ')' : 'New' }}
+              @if (q.providerIsPremium) { · <span class="badge premium">Premium</span> }
+              @if (q.availableDate) { · available {{ q.availableDate | date: 'mediumDate' }} }
+              · <span [class]="'status-' + q.status.toLowerCase()">{{ label[q.status] }}</span>
+            </div>
+            @if (q.message) { <p>{{ q.message }}</p> }
+            <div class="actions">
+              @if (j.status === 'Open' && q.status === 'Sent') {
+                <button mat-flat-button (click)="accept(q)" [disabled]="busy()">Accept quote</button>
+              }
+              @if (q.conversationId) {
+                <button mat-stroked-button (click)="openChat(q.conversationId)"><mat-icon>chat</mat-icon> Chat</button>
+              }
+            </div>
+          </mat-card-content>
+        </mat-card>
+      } @empty {
+        <p class="muted">No quotes yet. Nearby providers in {{ j.categoryName }} can see your job.</p>
+      }
+    </div>
+
+    @if (j.status === 'Completed' && !j.hasReview) {
+      <mat-card appearance="outlined" class="spaced">
+        <mat-card-content>
+          <h2 class="section-title">How did it go?</h2>
+          <div class="stars" role="radiogroup" aria-label="Rating">
+            @for (n of [1, 2, 3, 4, 5]; track n) {
+              <button mat-icon-button type="button" [attr.aria-label]="n + ' stars'" [attr.aria-checked]="rating() === n"
+                      role="radio" (click)="rating.set(n)">
+                <mat-icon>{{ n <= rating() ? 'star' : 'star_border' }}</mat-icon>
+              </button>
+            }
+          </div>
+          <mat-form-field class="full-width">
+            <mat-label>Comment (optional)</mat-label>
+            <textarea matInput [formControl]="reviewComment" rows="3"></textarea>
+          </mat-form-field>
+          <button mat-flat-button (click)="submitReview()" [disabled]="busy()">Submit review</button>
+        </mat-card-content>
+      </mat-card>
+    } @else if (j.hasReview) {
+      <p class="muted">Thanks, your review is posted.</p>
+    }
+  }
+
+  <!-- Provider view -->
+  @if (isProvider()) {
+    @if (j.myQuote; as q) {
+      <mat-card appearance="outlined" class="spaced">
+        <mat-card-content>
+          <div class="row-between">
+            <strong>Your quote: {{ price(q) }}</strong>
+            <span [class]="'status-' + q.status.toLowerCase()">{{ label[q.status] }}</span>
+          </div>
+          @if (q.message) { <p>{{ q.message }}</p> }
+          <div class="actions">
+            @if (q.status === 'Sent') { <button mat-stroked-button (click)="withdraw(q)" [disabled]="busy()">Withdraw</button> }
+            @if (q.conversationId) {
+              <button mat-stroked-button (click)="openChat(q.conversationId)"><mat-icon>chat</mat-icon> Chat with {{ j.clientName }}</button>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+    } @else if (j.status === 'Open') {
+      <mat-card appearance="outlined" class="spaced">
+        <mat-card-content>
+          <h2 class="section-title">Send a quote</h2>
+          <form [formGroup]="quoteForm" (ngSubmit)="sendQuote()">
+            <div class="two-col">
+              <mat-form-field>
+                <mat-label>Price ({{ j.currency }})</mat-label>
+                <input matInput type="number" formControlName="price" min="1" />
+                <mat-error>Enter your price</mat-error>
+              </mat-form-field>
+              <mat-form-field>
+                <mat-label>Available from</mat-label>
+                <input matInput type="date" formControlName="availableDate" />
+              </mat-form-field>
+            </div>
+            <mat-form-field class="full-width">
+              <mat-label>Message to {{ j.clientName || 'the client' }}</mat-label>
+              <textarea matInput formControlName="message" rows="3"></textarea>
+            </mat-form-field>
+            <button mat-flat-button type="submit" [disabled]="busy()">Send quote</button>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    }
+    @if (isAssigned() && (j.status === 'Booked' || j.status === 'InProgress')) {
+      <button mat-flat-button (click)="complete()" [disabled]="busy()"><mat-icon>task_alt</mat-icon> Mark job completed</button>
+    }
+  }
+} @else {
+  <p>Loading…</p>
+}

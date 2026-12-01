@@ -2,6 +2,9 @@ using System.Text;
 using HouseHold.Infrastructure;
 using HouseHold.Infrastructure.Identity;
 using HouseHold.Infrastructure.Persistence;
+using HouseHold.Server.Hubs;
+using HouseHold.Server.Infrastructure;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -26,6 +29,17 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             RoleClaimType = System.Security.Claims.ClaimTypes.Role,
             NameClaimType = "sub",
         };
+        // Browsers can't set headers on WebSocket connections, so SignalR sends the token in the query string.
+        o.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = ctx =>
+            {
+                var token = ctx.Request.Query["access_token"];
+                if (!string.IsNullOrEmpty(token) && ctx.HttpContext.Request.Path.StartsWithSegments(ChatHub.Path))
+                    ctx.Token = token;
+                return Task.CompletedTask;
+            },
+        };
     });
 builder.Services.AddAuthorization();
 
@@ -34,6 +48,8 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
 
 builder.Services.AddControllers();
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<IUserIdProvider, SubUserIdProvider>();
 builder.Services.AddHealthChecks();
 builder.Services.AddOpenApi();
 
@@ -45,6 +61,8 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     if (db.Database.IsRelational()) db.Database.Migrate();
 }
+
+await DevSeed.RunAsync(app.Services, app.Configuration, app.Logger);
 
 if (app.Environment.IsDevelopment())
 {
@@ -58,6 +76,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.MapHealthChecks("/health");
+app.MapHub<ChatHub>(ChatHub.Path);
 app.MapFallbackToFile("/index.html");
 
 app.Run();

@@ -17,7 +17,7 @@
 } @else {
   <div class="grid">
     @for (c of categories(); track c.id) {
-      <mat-card class="category" appearance="outlined">
+      <mat-card class="category clickable" appearance="outlined" [routerLink]="['/providers']" [queryParams]="{ categoryId: c.id }">
         <mat-icon class="cat-icon">{{ icon(c.slug) }}</mat-icon>
         <span>{{ c.name }}</span>
       </mat-card>

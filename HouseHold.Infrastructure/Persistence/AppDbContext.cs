@@ -82,8 +82,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             e.HasOne(j => j.Category).WithMany().HasForeignKey(j => j.CategoryId).OnDelete(DeleteBehavior.NoAction);
             e.HasOne(j => j.Address).WithMany().HasForeignKey(j => j.AddressId).OnDelete(DeleteBehavior.NoAction);
             e.HasMany(j => j.Photos).WithOne().HasForeignKey(p => p.JobId);
-            e.HasMany(j => j.Quotes).WithOne().HasForeignKey(q => q.JobId);
+            e.HasMany(j => j.Quotes).WithOne(q => q.Job).HasForeignKey(q => q.JobId);
             e.HasIndex(j => new { j.Status, j.CategoryId });
+            e.HasIndex(j => j.AssignedProviderId);
         });
 
         b.Entity<Quote>(e =>
@@ -96,7 +97,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
         b.Entity<Conversation>(e =>
         {
-            e.HasOne<Job>().WithMany().HasForeignKey(c => c.JobId).OnDelete(DeleteBehavior.NoAction);
+            e.HasOne(c => c.Job).WithMany().HasForeignKey(c => c.JobId).OnDelete(DeleteBehavior.NoAction);
             e.HasMany(c => c.Messages).WithOne().HasForeignKey(m => m.ConversationId);
             e.HasIndex(c => new { c.JobId, c.ProviderId }).IsUnique();
         });

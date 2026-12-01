@@ -19,3 +19,8 @@
 @media (max-width: 599px) {
   .hide-xs { display: none; }
 }
+.nav { display: flex; gap: 4px; margin-left: 16px; }
+.nav a.active { background: rgba(0, 0, 0, 0.06); }
+@media (max-width: 799px) {
+  .hide-sm { display: none; }
+}
