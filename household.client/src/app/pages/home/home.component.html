@@ -1,0 +1,26 @@
+<section class="hero">
+  <h1>Get household jobs done by trusted local pros</h1>
+  <p>Post a job, compare quotes, chat, and pay in one place.</p>
+  @if (!auth.isLoggedIn()) {
+    <div class="actions">
+      <a mat-flat-button routerLink="/register" [queryParams]="{ role: 'Client' }">I need a service</a>
+      <a mat-stroked-button routerLink="/register" [queryParams]="{ role: 'Provider' }">I offer services</a>
+    </div>
+  }
+</section>
+
+<h2 class="section-title">Browse categories</h2>
+@if (categories() === undefined) {
+  <p>Loading categories…</p>
+} @else if (categories() === null) {
+  <p class="error">Couldn't load categories. Please refresh.</p>
+} @else {
+  <div class="grid">
+    @for (c of categories(); track c.id) {
+      <mat-card class="category" appearance="outlined">
+        <mat-icon class="cat-icon">{{ icon(c.slug) }}</mat-icon>
+        <span>{{ c.name }}</span>
+      </mat-card>
+    }
+  </div>
+}
