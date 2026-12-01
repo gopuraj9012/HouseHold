@@ -19,13 +19,27 @@ import { RealtimeService } from '../../core/realtime.service';
 import { PaymentService } from '../../core/payment.service';
 import { openReport } from '../../shared/report-dialog.component';
 import { STATUS_LABEL, budget, money } from '../../shared/format';
+import { AvatarComponent } from '../../shared/avatar.component';
+import { categoryStyle } from '../../shared/category-style';
 
 @Component({
   selector: 'app-job-detail',
   imports: [
-    RouterLink, DatePipe, ReactiveFormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule,
+    RouterLink, DatePipe, ReactiveFormsModule, AvatarComponent, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule,
   ],
   templateUrl: './job-detail.component.html',
+  styles: `
+    .job-head { background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 22px 24px; box-shadow: var(--shadow-sm); margin-bottom: 20px; }
+    .job-head .top { margin-bottom: 14px; }
+    .job-head .page-title { margin-bottom: 10px; }
+    .badges { display: inline-flex; gap: 4px; }
+    .desc { margin: 16px 0 0; line-height: 1.65; color: var(--ink-2); }
+    .plain { color: inherit; text-decoration: none; }
+    .quote-top { align-items: flex-start; }
+    .price-col { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .quote-msg { background: #f8fafc; border-radius: 12px; padding: 10px 14px; margin: 14px 0 0; color: var(--ink-2); font-style: italic; }
+    @media (max-width: 599px) { .job-head { padding: 18px; } }
+  `,
 })
 export class JobDetailComponent implements OnInit {
   readonly id = input.required<string>();
@@ -49,6 +63,7 @@ export class JobDetailComponent implements OnInit {
   protected readonly busy = signal(false);
   protected readonly label = STATUS_LABEL;
 
+  protected readonly cat = computed(() => categoryStyle(this.job()?.categoryName));
   protected readonly isOwner = computed(() => this.job()?.clientId === this.auth.user()?.id);
   protected readonly isAssigned = computed(() => !!this.job() && this.job()!.assignedProviderId === this.auth.user()?.id);
   protected readonly isProvider = computed(() => this.auth.user()?.role === 'Provider');

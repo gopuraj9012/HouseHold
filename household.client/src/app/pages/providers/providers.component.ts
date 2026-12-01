@@ -1,3 +1,4 @@
+import { AvatarComponent } from '../../shared/avatar.component';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
@@ -15,7 +16,13 @@ import { problemMessage } from '../../core/errors';
 
 @Component({
   selector: 'app-providers',
-  imports: [RouterLink, MatButtonModule, MatCardModule, MatChipsModule, MatFormFieldModule, MatIconModule, MatSelectModule],
+  imports: [RouterLink, MatButtonModule, MatCardModule, MatChipsModule, MatFormFieldModule, MatIconModule, MatSelectModule, AvatarComponent],
+  styles: `
+    .name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 1.02rem; }
+    .meta-line { margin-top: 4px; }
+    .bio { color: var(--ink-2); margin: 12px 0 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.5; }
+    .pro.is-premium { border-color: #fde68a !important; background: linear-gradient(180deg, #fffdf5, #fff); }
+  `,
   templateUrl: './providers.component.html',
 })
 export class ProvidersComponent {

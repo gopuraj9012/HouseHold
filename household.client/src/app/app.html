@@ -1,53 +1,84 @@
-<mat-toolbar class="toolbar">
-  <a routerLink="/" class="brand">HouseHold</a>
-  <nav class="nav hide-sm">
-    @switch (auth.user()?.role) {
-      @case ('Client') {
-        <a mat-button routerLink="/my-jobs" routerLinkActive="active">My jobs</a>
-        <a mat-button routerLink="/providers" routerLinkActive="active">Find pros</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a routerLink="/" class="brand" aria-label="HouseHold home">
+      <span class="logo"><mat-icon>home_repair_service</mat-icon></span>
+      <span class="wordmark">House<b>Hold</b></span>
+    </a>
+    <nav class="nav hide-sm" aria-label="Main">
+      @for (l of links(); track l.path) {
+        <a [routerLink]="l.path" [queryParams]="l.query" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: l.exact ?? false }">{{ l.label }}</a>
       }
-      @case ('Provider') {
-        <a mat-button routerLink="/find-jobs" routerLinkActive="active">Find jobs</a>
-        <a mat-button routerLink="/my-work" routerLinkActive="active">My work</a>
-        <a mat-button routerLink="/premium" routerLinkActive="active">Premium</a>
+    </nav>
+    <span class="spacer"></span>
+    @if (auth.user(); as user) {
+      @if (user.role === 'Client') {
+        <a mat-flat-button routerLink="/jobs/new" class="hide-sm post-btn"><mat-icon>add</mat-icon> Post a job</a>
       }
-      @case ('Admin') {
-        <a mat-button routerLink="/admin" routerLinkActive="active">Admin</a>
-      }
+      <button class="user-btn" [matMenuTriggerFor]="menu" aria-label="Account menu">
+        <app-avatar [name]="user.fullName" size="sm" />
+        <span class="hide-xs user-name">{{ user.fullName }}</span>
+        <mat-icon class="hide-xs">expand_more</mat-icon>
+      </button>
+      <mat-menu #menu="matMenu" xPosition="before">
+        <div class="menu-head">
+          <strong>{{ user.fullName }}</strong>
+          <span class="muted small">{{ user.email }} · {{ user.role }}</span>
+        </div>
+        <a mat-menu-item routerLink="/dashboard"><mat-icon>space_dashboard</mat-icon>Dashboard</a>
+        @switch (user.role) {
+          @case ('Client') {
+            <a mat-menu-item routerLink="/jobs/new"><mat-icon>add_circle</mat-icon>Post a job</a>
+            <a mat-menu-item routerLink="/my-jobs"><mat-icon>work</mat-icon>My jobs</a>
+            <a mat-menu-item routerLink="/providers"><mat-icon>search</mat-icon>Find pros</a>
+          }
+          @case ('Provider') {
+            <a mat-menu-item routerLink="/find-jobs"><mat-icon>travel_explore</mat-icon>Find jobs</a>
+            <a mat-menu-item routerLink="/my-work"><mat-icon>work</mat-icon>My work</a>
+            <a mat-menu-item routerLink="/profile"><mat-icon>person</mat-icon>My profile</a>
+            <a mat-menu-item routerLink="/premium"><mat-icon>workspace_premium</mat-icon>Premium and payments</a>
+          }
+          @case ('Admin') { <a mat-menu-item routerLink="/admin"><mat-icon>admin_panel_settings</mat-icon>Admin panel</a> }
+        }
+        <a mat-menu-item routerLink="/messages"><mat-icon>chat</mat-icon>Messages</a>
+        <button mat-menu-item (click)="logout()"><mat-icon>logout</mat-icon>Log out</button>
+      </mat-menu>
+    } @else {
+      <a mat-button routerLink="/providers" class="hide-xs">Find pros</a>
+      <a mat-button routerLink="/login">Log in</a>
+      <a mat-flat-button routerLink="/register">Sign up</a>
     }
-    @if (auth.isLoggedIn()) { <a mat-button routerLink="/messages" routerLinkActive="active">Messages</a> }
-  </nav>
-  <span class="spacer"></span>
-  @if (auth.user(); as user) {
-    <button mat-button [matMenuTriggerFor]="menu" class="user-btn" aria-label="Account menu">
-      <mat-icon>account_circle</mat-icon>
-      <span class="hide-xs">{{ user.fullName }}</span>
-    </button>
-    <mat-menu #menu="matMenu">
-      <a mat-menu-item routerLink="/dashboard">Dashboard</a>
-      @switch (user.role) {
-        @case ('Client') {
-          <a mat-menu-item routerLink="/jobs/new">Post a job</a>
-          <a mat-menu-item routerLink="/my-jobs">My jobs</a>
-          <a mat-menu-item routerLink="/providers">Find pros</a>
-        }
-        @case ('Provider') {
-          <a mat-menu-item routerLink="/find-jobs">Find jobs</a>
-          <a mat-menu-item routerLink="/my-work">My work</a>
-          <a mat-menu-item routerLink="/profile">My profile</a>
-          <a mat-menu-item routerLink="/premium">Premium and payments</a>
-        }
-        @case ('Admin') { <a mat-menu-item routerLink="/admin">Admin panel</a> }
-      }
-      <a mat-menu-item routerLink="/messages">Messages</a>
-      <button mat-menu-item (click)="logout()">Log out</button>
-    </mat-menu>
-  } @else {
-    <a mat-button routerLink="/login">Log in</a>
-    <a mat-flat-button routerLink="/register" class="signup">Sign up</a>
-  }
-</mat-toolbar>
+  </div>
+</header>
 
-<main class="content">
+<main class="content" [class.with-tabbar]="auth.isLoggedIn()">
   <router-outlet />
 </main>
+
+<footer class="footer" [class.with-tabbar]="auth.isLoggedIn()">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="logo sm"><mat-icon>home_repair_service</mat-icon></span>
+      <div>
+        <strong>HouseHold</strong>
+        <div class="muted small">Trusted local pros for every job at home.</div>
+      </div>
+    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <a routerLink="/providers">Find pros</a>
+      <a routerLink="/register" [queryParams]="{ role: 'Provider' }">Become a pro</a>
+      @if (!auth.isLoggedIn()) { <a routerLink="/login">Log in</a> }
+    </nav>
+    <div class="muted small">© {{ year }} HouseHold · Payments secured by Razorpay and Stripe</div>
+  </div>
+</footer>
+
+@if (auth.isLoggedIn()) {
+  <nav class="tabbar" aria-label="Quick navigation">
+    @for (l of tabs(); track l.path) {
+      <a [routerLink]="l.path" [queryParams]="l.query" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: l.exact ?? false }">
+        <mat-icon>{{ l.icon }}</mat-icon>
+        <span>{{ l.short ?? l.label }}</span>
+      </a>
+    }
+  </nav>
+}

@@ -1,3 +1,4 @@
+import { MatIconModule } from '@angular/material/icon';
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -23,7 +24,7 @@ export const COUNTRIES = [
   selector: 'app-register',
   imports: [
     ReactiveFormsModule, RouterLink, MatCardModule, MatFormFieldModule, MatInputModule,
-    MatButtonModule, MatButtonToggleModule, MatSelectModule,
+    MatButtonModule, MatButtonToggleModule, MatSelectModule, MatIconModule,
   ],
   templateUrl: './register.component.html',
 })

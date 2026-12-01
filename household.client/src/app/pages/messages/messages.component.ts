@@ -1,3 +1,4 @@
+import { AvatarComponent } from '../../shared/avatar.component';
 import { Component, DestroyRef, ElementRef, computed, effect, inject, input, OnInit, signal, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -18,7 +19,7 @@ import { RealtimeService } from '../../core/realtime.service';
 
 @Component({
   selector: 'app-messages',
-  imports: [RouterLink, DatePipe, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule],
+  imports: [RouterLink, DatePipe, ReactiveFormsModule, AvatarComponent, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule],
   templateUrl: './messages.component.html',
   styleUrl: './messages.component.css',
 })

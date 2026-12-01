@@ -1,19 +1,24 @@
 @if (notFound()) {
   <p>This job isn't available.</p>
 } @else if (job(); as j) {
-  <div class="row-between">
+  <section class="job-head">
+    <div class="row-between top">
+      <span class="cat-chip" [style.background]="cat().bg" [style.color]="cat().color"><mat-icon>{{ cat().icon }}</mat-icon></span>
+      <span class="badges">
+        @if (j.paidAt) { <span class="badge paid">Paid</span> }
+        <span class="badge" [class]="'badge status-' + j.status.toLowerCase()">{{ label[j.status] }}</span>
+      </span>
+    </div>
     <h1 class="page-title">{{ j.title }}</h1>
-    <span>
-      @if (j.paidAt) { <span class="badge paid">Paid</span> }
-      <span class="badge" [class]="'status-' + j.status.toLowerCase()">{{ label[j.status] }}</span>
-    </span>
-  </div>
-  <p class="muted">
-    {{ j.categoryName }} · {{ j.addressLine ? j.addressLine + ', ' : '' }}{{ j.city }}
-    @if (j.preferredDate) { · preferred {{ j.preferredDate | date: 'mediumDate' }} }
-    · {{ budgetText(j) }}
-  </p>
-  <p class="pre">{{ j.description }}</p>
+    <div class="meta-line">
+      <span><mat-icon>sell</mat-icon>{{ j.categoryName }}</span>
+      <span><mat-icon>place</mat-icon>{{ j.addressLine ? j.addressLine + ', ' : '' }}{{ j.city }}</span>
+      @if (j.preferredDate) { <span><mat-icon>event</mat-icon>{{ j.preferredDate | date: 'EEE, d MMM y' }}</span> }
+      <span><mat-icon>payments</mat-icon>{{ budgetText(j) }}</span>
+      @if (!isOwner()) { <span><mat-icon>person</mat-icon>{{ j.clientName }}</span> }
+    </div>
+    <p class="pre desc">{{ j.description }}</p>
+  </section>
 
   @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
 
@@ -30,7 +35,7 @@
         </mat-card-content>
       </mat-card>
     } @else if (j.paidAt) {
-      <p class="success">Paid on {{ j.paidAt | date: 'medium' }}.</p>
+      <p class="paid-note"><mat-icon>verified</mat-icon> Paid on {{ j.paidAt | date: 'd MMM y, h:mm a' }}. Thank you!</p>
     }
     @if ((j.status === 'Open' || j.status === 'Booked') && !j.paidAt) {
       <button mat-stroked-button (click)="cancel()" [disabled]="busy()">Cancel job</button>
@@ -41,17 +46,23 @@
       @for (q of quotes(); track q.id) {
         <mat-card appearance="outlined">
           <mat-card-content>
-            <div class="row-between">
-              <a [routerLink]="['/providers', q.providerId]"><strong>{{ q.providerName }}</strong></a>
-              <strong class="price">{{ price(q) }}</strong>
+            <div class="row-between quote-top">
+              <a class="with-avatar plain" [routerLink]="['/providers', q.providerId]">
+                <app-avatar [name]="q.providerName" />
+                <div>
+                  <strong>{{ q.providerName }}</strong> @if (q.providerIsPremium) { <span class="badge premium">Premium</span> }
+                  <div class="meta-line">
+                    <span class="rating"><mat-icon>star</mat-icon>{{ q.providerReviewCount ? q.providerRating.toFixed(1) + ' (' + q.providerReviewCount + ')' : 'New' }}</span>
+                    @if (q.availableDate) { <span><mat-icon>event_available</mat-icon>{{ q.availableDate | date: 'd MMM' }}</span> }
+                  </div>
+                </div>
+              </a>
+              <div class="price-col">
+                <strong class="price">{{ price(q) }}</strong>
+                <span [class]="'badge status-' + q.status.toLowerCase()">{{ label[q.status] }}</span>
+              </div>
             </div>
-            <div class="muted">
-              ★ {{ q.providerReviewCount ? q.providerRating.toFixed(1) + ' (' + q.providerReviewCount + ')' : 'New' }}
-              @if (q.providerIsPremium) { · <span class="badge premium">Premium</span> }
-              @if (q.availableDate) { · available {{ q.availableDate | date: 'mediumDate' }} }
-              · <span [class]="'status-' + q.status.toLowerCase()">{{ label[q.status] }}</span>
-            </div>
-            @if (q.message) { <p>{{ q.message }}</p> }
+            @if (q.message) { <p class="quote-msg">“{{ q.message }}”</p> }
             <div class="actions">
               @if (j.status === 'Open' && q.status === 'Sent') {
                 <button mat-flat-button (click)="accept(q)" [disabled]="busy()">Accept quote</button>
