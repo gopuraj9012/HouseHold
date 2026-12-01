@@ -1,0 +1,21 @@
+<mat-toolbar color="primary" class="toolbar">
+  <a routerLink="/" class="brand">HouseHold</a>
+  <span class="spacer"></span>
+  @if (auth.user(); as user) {
+    <button mat-button [matMenuTriggerFor]="menu" class="user-btn">
+      <mat-icon>account_circle</mat-icon>
+      <span class="hide-xs">{{ user.fullName }}</span>
+    </button>
+    <mat-menu #menu="matMenu">
+      <a mat-menu-item routerLink="/dashboard">Dashboard</a>
+      <button mat-menu-item (click)="logout()">Log out</button>
+    </mat-menu>
+  } @else {
+    <a mat-button routerLink="/login">Log in</a>
+    <a mat-flat-button routerLink="/register" class="signup">Sign up</a>
+  }
+</mat-toolbar>
+
+<main class="content">
+  <router-outlet />
+</main>

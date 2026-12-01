@@ -1,0 +1,10 @@
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; background: #f7f8fa; }
+* { box-sizing: border-box; }
+.page-title, .mat-typography h1.page-title { margin: 0 0 16px; font: 500 1.75rem/1.25 Roboto, "Helvetica Neue", sans-serif; letter-spacing: normal; }
+.form-card { max-width: 440px; margin: 0 auto; }
+.full-width { width: 100%; }
+.error { color: #b3261e; margin: 8px 0; }
+.role-toggle { display: flex; margin-bottom: 16px; }
+.role-toggle .half { flex: 1; }
+.submit { margin-top: 16px; }

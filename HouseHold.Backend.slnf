@@ -1,0 +1,12 @@
+{
+  "solution": {
+    "path": "HouseHold.slnx",
+    "projects": [
+      "HouseHold.Domain/HouseHold.Domain.csproj",
+      "HouseHold.Application/HouseHold.Application.csproj",
+      "HouseHold.Infrastructure/HouseHold.Infrastructure.csproj",
+      "HouseHold.Server/HouseHold.Server.csproj",
+      "HouseHold.Tests/HouseHold.Tests.csproj"
+    ]
+  }
+}

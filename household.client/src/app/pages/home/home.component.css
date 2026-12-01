@@ -1,0 +1,8 @@
+.hero { padding: 24px 0 32px; }
+.hero h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1.2; margin: 0 0 8px; font-weight: 500; }
+.hero p { margin: 0 0 20px; color: #555; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.section-title { font-size: 1.25rem; font-weight: 500; margin: 0 0 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.category { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px 12px; text-align: center; }
+.cat-icon { font-size: 32px; width: 32px; height: 32px; }

@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="HouseHold.Domain/HouseHold.Domain.csproj" />
+    <Project Path="HouseHold.Application/HouseHold.Application.csproj" />
+    <Project Path="HouseHold.Infrastructure/HouseHold.Infrastructure.csproj" />
+    <Project Path="HouseHold.Server/HouseHold.Server.csproj" />
+    <Project Path="household.client/household.client.esproj">
+      <Build />
+      <Deploy />
+    </Project>
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="HouseHold.Tests/HouseHold.Tests.csproj" />
+  </Folder>
+</Solution>
