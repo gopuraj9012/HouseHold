@@ -8,12 +8,16 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { filter } from 'rxjs';
+import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { filter, switchMap } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { problemMessage } from '../../core/errors';
 import { Job, Quote } from '../../core/models';
 import { RealtimeService } from '../../core/realtime.service';
+import { PaymentService } from '../../core/payment.service';
+import { openReport } from '../../shared/report-dialog.component';
 import { STATUS_LABEL, budget, money } from '../../shared/format';
 
 @Component({
@@ -25,12 +29,18 @@ import { STATUS_LABEL, budget, money } from '../../shared/format';
 })
 export class JobDetailComponent implements OnInit {
   readonly id = input.required<string>();
+  /** Set when Stripe sends the user back after paying. */
+  readonly paymentId = input<string>();
+  readonly cancelled = input<string>();
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
   private readonly realtime = inject(RealtimeService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly fb = inject(FormBuilder);
   protected readonly auth = inject(AuthService);
+  private readonly payments = inject(PaymentService);
+  private readonly dialog = inject(MatDialog);
+  private readonly snack = inject(MatSnackBar);
 
   protected readonly job = signal<Job | null>(null);
   protected readonly quotes = signal<Quote[]>([]);
@@ -51,8 +61,16 @@ export class JobDetailComponent implements OnInit {
   protected readonly rating = signal(0);
   protected readonly reviewComment = this.fb.control('', Validators.maxLength(2000));
 
+  protected readonly canPay = computed(() => {
+    const j = this.job();
+    return !!j && this.isOwner() && !j.paidAt && !!j.assignedProviderId && ['Booked', 'InProgress', 'Completed'].includes(j.status);
+  });
+  protected readonly acceptedQuote = computed(() => this.quotes().find((q) => q.status === 'Accepted') ?? null);
+
   ngOnInit(): void {
     this.load();
+    if (this.paymentId()) this.finishRedirectPayment(this.paymentId()!);
+    else if (this.cancelled()) this.error.set('Payment was cancelled. You can try again.');
     this.realtime.jobUpdated$
       .pipe(filter((e) => e.jobId === this.id()), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.load());
@@ -75,6 +93,36 @@ export class JobDetailComponent implements OnInit {
   protected submitReview(): void {
     if (!this.rating()) { this.error.set('Choose a star rating.'); return; }
     this.run(this.api.review(this.id(), this.rating(), this.reviewComment.value || null));
+  }
+
+  protected pay(): void {
+    this.busy.set(true);
+    this.error.set(null);
+    this.api.jobCheckout(this.id()).pipe(switchMap((c) => this.payments.pay(c))).subscribe({
+      next: (o) => {
+        if (o.kind === 'redirect') return; // leaving for Stripe
+        this.busy.set(false);
+        if (o.kind === 'paid') { this.snack.open('Payment received. Thank you!', 'OK', { duration: 4000 }); this.load(); }
+      },
+      error: (e) => { this.busy.set(false); this.error.set(problemMessage(e, 'Payment did not go through.')); },
+    });
+  }
+
+  protected report(type: 'Job' | 'User', targetId: string, label: string): void {
+    openReport(this.dialog, this.snack, { targetType: type, targetId, label });
+  }
+
+  private finishRedirectPayment(paymentId: string): void {
+    this.busy.set(true);
+    this.payments.confirm(paymentId).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.snack.open('Payment received. Thank you!', 'OK', { duration: 4000 });
+        this.router.navigate(['/jobs', this.id()], { replaceUrl: true });
+        this.load();
+      },
+      error: (e) => { this.busy.set(false); this.error.set(problemMessage(e, 'We could not confirm the payment yet.')); },
+    });
   }
 
   protected openChat(conversationId: string | null): void {

@@ -9,9 +9,10 @@
       @case ('Provider') {
         <a mat-button routerLink="/find-jobs" routerLinkActive="active">Find jobs</a>
         <a mat-button routerLink="/my-work" routerLinkActive="active">My work</a>
+        <a mat-button routerLink="/premium" routerLinkActive="active">Premium</a>
       }
       @case ('Admin') {
-        <a mat-button routerLink="/admin/approvals" routerLinkActive="active">Approvals</a>
+        <a mat-button routerLink="/admin" routerLinkActive="active">Admin</a>
       }
     }
     @if (auth.isLoggedIn()) { <a mat-button routerLink="/messages" routerLinkActive="active">Messages</a> }
@@ -34,8 +35,9 @@
           <a mat-menu-item routerLink="/find-jobs">Find jobs</a>
           <a mat-menu-item routerLink="/my-work">My work</a>
           <a mat-menu-item routerLink="/profile">My profile</a>
+          <a mat-menu-item routerLink="/premium">Premium and payments</a>
         }
-        @case ('Admin') { <a mat-menu-item routerLink="/admin/approvals">Approvals</a> }
+        @case ('Admin') { <a mat-menu-item routerLink="/admin">Admin panel</a> }
       }
       <a mat-menu-item routerLink="/messages">Messages</a>
       <button mat-menu-item (click)="logout()">Log out</button>

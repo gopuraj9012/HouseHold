@@ -26,12 +26,18 @@
         </div>
         <span class="spacer"></span>
         <span class="muted small" [title]="live() ? 'Live' : 'Offline'">{{ live() ? '● live' : '○ offline' }}</span>
+        @if (current(); as c) {
+          <button mat-icon-button class="report-btn" (click)="reportUser(c)" [attr.aria-label]="'Report ' + c.otherName"><mat-icon>flag</mat-icon></button>
+        }
       </header>
       <div class="msgs" #scroller>
         @for (m of messages(); track m.id) {
           <div class="bubble" [class.mine]="mine(m)">
             <div class="pre">{{ m.body }}</div>
-            <div class="time">{{ m.createdAt | date: 'short' }}</div>
+            <div class="time">
+              {{ m.createdAt | date: 'short' }}
+              @if (!mine(m)) { · <button class="link-btn" (click)="reportMessage(m)">Report</button> }
+            </div>
           </div>
         } @empty { <p class="muted center">Say hello 👋</p> }
       </div>

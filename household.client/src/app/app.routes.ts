@@ -1,4 +1,5 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
 import { authGuard } from './core/auth.guard';
 import { roleGuard } from './core/role.guard';
 
@@ -39,6 +40,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/my-work/my-work.component').then((m) => m.MyWorkComponent),
   },
   {
+    path: 'premium',
+    canActivate: [roleGuard('Provider')],
+    loadComponent: () => import('./pages/premium/premium.component').then((m) => m.PremiumComponent),
+  },
+  {
     path: 'profile',
     canActivate: [roleGuard('Provider')],
     loadComponent: () => import('./pages/profile/profile.component').then((m) => m.ProfileComponent),
@@ -61,9 +67,10 @@ export const routes: Routes = [
   },
   // Admin
   {
-    path: 'admin/approvals',
+    path: 'admin',
     canActivate: [roleGuard('Admin')],
-    loadComponent: () => import('./pages/admin-approvals/admin-approvals.component').then((m) => m.AdminApprovalsComponent),
+    loadComponent: () => import('./pages/admin/admin.component').then((m) => m.AdminComponent),
   },
+  { path: 'admin/approvals', redirectTo: () => inject(Router).parseUrl('/admin?tab=providers') },
   { path: '**', redirectTo: '' },
 ];
