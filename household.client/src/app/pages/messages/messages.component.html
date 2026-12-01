@@ -4,15 +4,18 @@
     @if (conversations() === null) { <p>Loading…</p> }
     @for (c of conversations(); track c.id) {
       <a class="conv" [routerLink]="['/messages', c.id]" [class.active]="c.id === id()">
+        <app-avatar [name]="c.otherName" />
+        <div>
         <div class="row-between">
           <strong>{{ c.otherName }}</strong>
           @if (c.unread) { <span class="badge unread">{{ c.unread }}</span> }
         </div>
         <div class="muted small">{{ c.jobTitle }}</div>
         @if (c.lastMessage) { <div class="muted small ellipsis">{{ c.lastMessage }}</div> }
+        </div>
       </a>
     } @empty {
-      <p class="muted">No conversations yet. A chat opens when a provider sends a quote.</p>
+      <div class="empty"><mat-icon>forum</mat-icon><p>No conversations yet. A chat opens when a provider sends a quote.</p></div>
     }
   </aside>
 
@@ -20,12 +23,13 @@
     @if (id()) {
       <header class="thread-head">
         <button mat-icon-button class="back" (click)="back()" aria-label="Back to conversations"><mat-icon>arrow_back</mat-icon></button>
+        @if (current(); as c) { <app-avatar [name]="c.otherName" size="sm" /> }
         <div>
           <strong>{{ current()?.otherName }}</strong>
           @if (current(); as c) { <div class="muted small"><a [routerLink]="['/jobs', c.jobId]">{{ c.jobTitle }}</a></div> }
         </div>
         <span class="spacer"></span>
-        <span class="muted small" [title]="live() ? 'Live' : 'Offline'">{{ live() ? '● live' : '○ offline' }}</span>
+        <span class="muted small live"><span class="dot" [class.on]="live()"></span>{{ live() ? 'Live' : 'Offline' }}</span>
         @if (current(); as c) {
           <button mat-icon-button class="report-btn" (click)="reportUser(c)" [attr.aria-label]="'Report ' + c.otherName"><mat-icon>flag</mat-icon></button>
         }
@@ -52,7 +56,7 @@
         </button>
       </form>
     } @else {
-      <p class="muted center placeholder">Choose a conversation.</p>
+      <div class="muted placeholder"><mat-icon>forum</mat-icon><span>Choose a conversation.</span></div>
     }
   </section>
 </div>

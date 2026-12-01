@@ -12,16 +12,25 @@ import { JobCardComponent } from '../../shared/job-card.component';
   selector: 'app-my-jobs',
   imports: [RouterLink, MatButtonModule, MatIconModule, JobCardComponent],
   template: `
-    <div class="row-between">
-      <h1 class="page-title">My jobs</h1>
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">My jobs</h1>
+        <p class="page-sub">Track quotes, bookings and payments for every job.</p>
+      </div>
       <a mat-flat-button routerLink="/jobs/new"><mat-icon>add</mat-icon> Post a job</a>
     </div>
     @if (jobs() === null) { <p>Loading…</p> }
     @else {
-      <div class="card-list">
+      <div class="card-grid">
         @for (j of jobs(); track j.id) { <app-job-card [job]="j" [showQuotes]="true" /> }
-        @empty { <p class="muted">You haven't posted a job yet.</p> }
       </div>
+      @if (jobs()!.length === 0) {
+        <div class="empty">
+          <mat-icon>post_add</mat-icon>
+          <p>You haven't posted a job yet. Tell us what you need and pros nearby will send quotes.</p>
+          <a mat-flat-button routerLink="/jobs/new">Post your first job</a>
+        </div>
+      }
     }
   `,
 })

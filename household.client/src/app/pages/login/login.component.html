@@ -1,6 +1,18 @@
-<mat-card class="form-card" appearance="outlined">
+<div class="auth-wrap">
+  <aside class="auth-aside" aria-hidden="true">
+    <span class="logo-lg"><mat-icon>home_repair_service</mat-icon></span>
+    <h2>Welcome back</h2>
+    <p>Pick up where you left off: your jobs, quotes and chats are waiting.</p>
+    <ul>
+      <li><mat-icon>verified_user</mat-icon> Verified, rated local pros</li>
+      <li><mat-icon>request_quote</mat-icon> Free quotes, no obligation</li>
+      <li><mat-icon>shield</mat-icon> Secure in-app payments</li>
+    </ul>
+  </aside>
+  <mat-card class="auth-card" appearance="outlined">
   <mat-card-content>
     <h1 class="page-title">Log in</h1>
+    <p class="muted auth-sub">Good to see you again.</p>
     <form [formGroup]="form" (ngSubmit)="submit()">
       <mat-form-field class="full-width">
         <mat-label>Email</mat-label>
@@ -19,3 +31,4 @@
     <p>New here? <a routerLink="/register">Create an account</a></p>
   </mat-card-content>
 </mat-card>
+</div>

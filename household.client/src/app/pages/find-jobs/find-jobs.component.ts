@@ -1,3 +1,4 @@
+import { MatIconModule } from '@angular/material/icon';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -12,9 +13,14 @@ import { JobCardComponent } from '../../shared/job-card.component';
 
 @Component({
   selector: 'app-find-jobs',
-  imports: [RouterLink, MatButtonModule, MatFormFieldModule, MatSelectModule, JobCardComponent],
+  imports: [RouterLink, MatButtonModule, MatFormFieldModule, MatIconModule, MatSelectModule, JobCardComponent],
   template: `
-    <h1 class="page-title">Find jobs</h1>
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Find jobs</h1>
+        <p class="page-sub">Open jobs within your service area, nearest first.</p>
+      </div>
+    </div>
     <div class="toolbar-row">
       <mat-form-field class="grow" subscriptSizing="dynamic">
         <mat-label>Category</mat-label>
@@ -29,11 +35,12 @@ import { JobCardComponent } from '../../shared/job-card.component';
       <a mat-stroked-button routerLink="/profile">Check my profile</a>
     } @else if (jobs() === null) { <p>Loading…</p> }
     @else {
-      <p class="muted">Open jobs within your service area, nearest first.</p>
-      <div class="card-list">
+      <div class="card-grid">
         @for (j of jobs(); track j.id) { <app-job-card [job]="j" /> }
-        @empty { <p class="muted">No open jobs right now. Check back soon.</p> }
       </div>
+      @if (jobs()!.length === 0) {
+        <div class="empty"><mat-icon>travel_explore</mat-icon><p>No open jobs right now. We'll show new ones here as clients post them.</p></div>
+      }
     }
   `,
 })

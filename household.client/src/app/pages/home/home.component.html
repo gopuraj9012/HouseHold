@@ -1,26 +1,127 @@
-<section class="hero">
-  <h1>Get household jobs done by trusted local pros</h1>
-  <p>Post a job, compare quotes, chat, and pay in one place.</p>
-  @if (!auth.isLoggedIn()) {
-    <div class="actions">
-      <a mat-flat-button routerLink="/register" [queryParams]="{ role: 'Client' }">I need a service</a>
-      <a mat-stroked-button routerLink="/register" [queryParams]="{ role: 'Provider' }">I offer services</a>
+<section class="hero bleed">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <span class="eyebrow"><mat-icon>verified</mat-icon> Verified local pros near you</span>
+      <h1>Home services,<br /><span class="hl">done right.</span></h1>
+      <p class="lead">Post a job in a minute, get quotes from rated pros nearby, chat, and pay securely, all in one app.</p>
+      <div class="cta">
+        @switch (auth.user()?.role) {
+          @case ('Client') {
+            <a mat-flat-button class="btn-lg btn-light" routerLink="/jobs/new"><mat-icon>add</mat-icon> Post a job</a>
+            <a mat-stroked-button class="btn-lg btn-ghost-light" routerLink="/providers">Browse pros</a>
+          }
+          @case ('Provider') {
+            <a mat-flat-button class="btn-lg btn-light" routerLink="/find-jobs"><mat-icon>travel_explore</mat-icon> Find jobs</a>
+            <a mat-stroked-button class="btn-lg btn-ghost-light" routerLink="/premium">Go Premium</a>
+          }
+          @case ('Admin') {
+            <a mat-flat-button class="btn-lg btn-light" routerLink="/admin">Open admin panel</a>
+          }
+          @default {
+            <a mat-flat-button class="btn-lg btn-light" routerLink="/register" [queryParams]="{ role: 'Client' }">I need a service</a>
+            <a mat-stroked-button class="btn-lg btn-ghost-light" routerLink="/register" [queryParams]="{ role: 'Provider' }">I'm a pro</a>
+          }
+        }
+      </div>
+      <div class="hero-trust">
+        <span><mat-icon>star</mat-icon> Rated by real customers</span>
+        <span><mat-icon>lock</mat-icon> Secure payments</span>
+      </div>
+    </div>
+
+    <!-- A little product preview built from real UI pieces, no stock images needed. -->
+    <div class="hero-art" aria-hidden="true">
+      <div class="float card-job">
+        <div class="cat-chip" style="background:#e0f2fe;color:#0369a1"><mat-icon>cleaning_services</mat-icon></div>
+        <div>
+          <strong>Deep clean, 2BHK</strong>
+          <div class="muted small">Indiranagar · Sat 10 AM</div>
+        </div>
+      </div>
+      <div class="float card-quote">
+        <div class="q-head">
+          <span class="avatar sm" style="background:#7c3aed">PS</span>
+          <div>
+            <strong>Priya S.</strong>
+            <div class="rating small"><mat-icon>star</mat-icon> 4.9 · 128 jobs</div>
+          </div>
+          <span class="badge premium">Premium</span>
+        </div>
+        <div class="q-price">₹1,800</div>
+        <div class="q-btn">Accept quote</div>
+      </div>
+      <div class="float card-paid">
+        <mat-icon>check_circle</mat-icon>
+        <div><strong>Paid</strong><div class="small">Booked for Saturday</div></div>
+      </div>
+      <div class="blob"></div>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  @for (f of features; track f.title) {
+    <div class="feature">
+      <span class="f-icon"><mat-icon>{{ f.icon }}</mat-icon></span>
+      <div><strong>{{ f.title }}</strong><div class="muted small">{{ f.text }}</div></div>
     </div>
   }
 </section>
 
-<h2 class="section-title">Browse categories</h2>
-@if (categories() === undefined) {
-  <p>Loading categories…</p>
-} @else if (categories() === null) {
-  <p class="error">Couldn't load categories. Please refresh.</p>
-} @else {
-  <div class="grid">
-    @for (c of categories(); track c.id) {
-      <mat-card class="category clickable" appearance="outlined" [routerLink]="['/providers']" [queryParams]="{ categoryId: c.id }">
-        <mat-icon class="cat-icon">{{ icon(c.slug) }}</mat-icon>
-        <span>{{ c.name }}</span>
-      </mat-card>
+<section>
+  <div class="section-head">
+    <div>
+      <h2>Popular services</h2>
+      <p class="muted">Pick a category to see pros near you.</p>
+    </div>
+    <a mat-button routerLink="/providers">All pros <mat-icon iconPositionEnd>arrow_forward</mat-icon></a>
+  </div>
+  @if (categories() === undefined) {
+    <div class="cat-grid">@for (i of [1, 2, 3, 4, 5]; track i) { <div class="cat-card skeleton"></div> }</div>
+  } @else if (categories() === null) {
+    <p class="error">Couldn't load categories. Please refresh.</p>
+  } @else {
+    <div class="cat-grid">
+      @for (c of categories(); track c.id) {
+        @let s = style(c.slug);
+        <a class="cat-card" [routerLink]="['/providers']" [queryParams]="{ categoryId: c.id }" [style.--tint]="s.color" [style.--tint-bg]="s.bg">
+          <span class="cat-chip"><mat-icon>{{ s.icon }}</mat-icon></span>
+          <strong>{{ c.name }}</strong>
+          <span class="muted small">{{ s.blurb }}</span>
+          <span class="go"><mat-icon>arrow_forward</mat-icon></span>
+        </a>
+      }
+    </div>
+  }
+</section>
+
+<section class="how">
+  <h2>How it works</h2>
+  <div class="steps">
+    @for (s of steps; track s.title; let i = $index) {
+      <div class="step">
+        <span class="num">{{ i + 1 }}</span>
+        <mat-icon>{{ s.icon }}</mat-icon>
+        <strong>{{ s.title }}</strong>
+        <p class="muted">{{ s.text }}</p>
+      </div>
     }
   </div>
+</section>
+
+@if (auth.user()?.role !== 'Client' && auth.user()?.role !== 'Admin') {
+  <section class="pro-band">
+    <div>
+      <span class="eyebrow light"><mat-icon>trending_up</mat-icon> For professionals</span>
+      <h2>Grow your business with HouseHold</h2>
+      <ul>
+        <li><mat-icon>near_me</mat-icon> Get jobs from customers in your area</li>
+        <li><mat-icon>chat</mat-icon> Quote and chat right in the app</li>
+        <li><mat-icon>payments</mat-icon> Get paid securely, build your rating</li>
+      </ul>
+    </div>
+    <a mat-flat-button class="btn-lg btn-light" [routerLink]="auth.isLoggedIn() ? '/find-jobs' : '/register'" [queryParams]="auth.isLoggedIn() ? {} : { role: 'Provider' }">
+      {{ auth.isLoggedIn() ? 'Find jobs' : 'Join as a pro' }}
+    </a>
+  </section>
 }

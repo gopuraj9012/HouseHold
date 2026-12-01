@@ -16,19 +16,19 @@ import { STATUS_LABEL, money } from '../../shared/format';
     <h1 class="page-title">My work</h1>
     <mat-tab-group mat-stretch-tabs="false">
       <mat-tab label="Booked jobs">
-        <div class="card-list tab-body">
+        <div class="card-grid tab-body">
           @for (j of jobs(); track j.id) { <app-job-card [job]="j" /> }
           @empty { <p class="muted">No booked jobs yet. Send quotes from Find jobs.</p> }
         </div>
       </mat-tab>
       <mat-tab label="My quotes">
-        <div class="card-list tab-body">
+        <div class="card-grid tab-body">
           @for (q of quotes(); track q.id) {
             <mat-card appearance="outlined" class="clickable" [routerLink]="['/jobs', q.jobId]">
               <mat-card-content>
                 <div class="row-between">
                   <strong>{{ q.jobTitle }}</strong>
-                  <span class="badge" [class]="'status-' + q.status.toLowerCase()">{{ label[q.status] }}</span>
+                  <span [class]="'badge status-' + q.status.toLowerCase()">{{ label[q.status] }}</span>
                 </div>
                 <div class="muted">{{ price(q) }} · sent {{ q.createdAt | date: 'mediumDate' }}</div>
               </mat-card-content>

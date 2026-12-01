@@ -1,4 +1,9 @@
-<h1 class="page-title">{{ categoryName() ?? 'All' }} providers</h1>
+<div class="page-head">
+  <div>
+    <h1 class="page-title">{{ categoryName() ?? 'All' }} pros</h1>
+    <p class="page-sub">Verified local providers. Premium pros and the nearest show first.</p>
+  </div>
+</div>
 
 <div class="toolbar-row">
   <mat-form-field class="grow" subscriptSizing="dynamic">
@@ -18,23 +23,28 @@
 @if (providers() === null) {
   <p>Loading…</p>
 } @else if (providers()!.length === 0) {
-  <p class="muted">No approved providers here yet. Post a job and providers will send you quotes.</p>
-  <a mat-flat-button routerLink="/jobs/new">Post a job</a>
+  <div class="empty">
+    <mat-icon>person_search</mat-icon>
+    <p>No approved pros here yet. Post a job and providers will send you quotes.</p>
+    <a mat-flat-button routerLink="/jobs/new">Post a job</a>
+  </div>
 } @else {
-  <div class="card-list">
+  <div class="card-grid">
     @for (p of providers(); track p.id) {
-      <mat-card appearance="outlined" class="clickable" [routerLink]="['/providers', p.id]">
+      <mat-card appearance="outlined" class="clickable pro" [class.is-premium]="p.isPremium" [routerLink]="['/providers', p.id]">
         <mat-card-content>
-          <div class="row-between">
-            <strong>{{ p.fullName }}</strong>
-            @if (p.isPremium) { <span class="badge premium">Premium</span> }
+          <div class="with-avatar">
+            <app-avatar [name]="p.fullName" />
+            <div class="grow0">
+              <div class="name-row"><strong>{{ p.fullName }}</strong>@if (p.isPremium) { <span class="badge premium">Premium</span> }</div>
+              <div class="meta-line">
+                <span class="rating"><mat-icon>star</mat-icon>{{ p.reviewCount ? p.avgRating.toFixed(1) : 'New' }}@if (p.reviewCount) { <span class="muted">&nbsp;({{ p.reviewCount }})</span> }</span>
+                <span><mat-icon>workspace_premium</mat-icon>{{ p.yearsOfExperience }} yrs</span>
+                @if (p.distanceKm !== null) { <span><mat-icon>place</mat-icon>{{ p.distanceKm }} km</span> }
+              </div>
+            </div>
           </div>
-          <div class="muted">
-            ★ {{ p.reviewCount ? p.avgRating.toFixed(1) : 'New' }}
-            @if (p.reviewCount) { ({{ p.reviewCount }}) }
-            · {{ p.yearsOfExperience }} yrs
-            @if (p.distanceKm !== null) { · {{ p.distanceKm }} km away }
-          </div>
+          @if (p.bio) { <p class="bio">{{ p.bio }}</p> }
           <mat-chip-set class="chips">
             @for (c of p.categories; track c.id) { <mat-chip disabled>{{ c.name }}</mat-chip> }
           </mat-chip-set>

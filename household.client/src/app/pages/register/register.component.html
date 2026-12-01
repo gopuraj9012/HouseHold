@@ -1,6 +1,18 @@
-<mat-card class="form-card" appearance="outlined">
+<div class="auth-wrap">
+  <aside class="auth-aside" aria-hidden="true">
+    <span class="logo-lg"><mat-icon>home_repair_service</mat-icon></span>
+    <h2>Join HouseHold</h2>
+    <p>Get household jobs done, or grow your business as a pro.</p>
+    <ul>
+      <li><mat-icon>verified_user</mat-icon> Verified, rated local pros</li>
+      <li><mat-icon>request_quote</mat-icon> Free quotes, no obligation</li>
+      <li><mat-icon>shield</mat-icon> Secure in-app payments</li>
+    </ul>
+  </aside>
+  <mat-card class="auth-card" appearance="outlined">
   <mat-card-content>
     <h1 class="page-title">Create your account</h1>
+    <p class="muted auth-sub">It takes less than a minute.</p>
     <form [formGroup]="form" (ngSubmit)="submit()">
       <mat-button-toggle-group formControlName="role" class="full-width role-toggle" aria-label="Account type">
         <mat-button-toggle value="Client" class="half">I need services</mat-button-toggle>
@@ -39,3 +51,4 @@
     <p>Already have an account? <a routerLink="/login">Log in</a></p>
   </mat-card-content>
 </mat-card>
+</div>
