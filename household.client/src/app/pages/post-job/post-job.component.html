@@ -1,0 +1,67 @@
+<mat-card class="form-card wide" appearance="outlined">
+  <mat-card-content>
+    <h1 class="page-title">Post a job</h1>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <mat-form-field class="full-width">
+        <mat-label>Category</mat-label>
+        <mat-select formControlName="categoryId">
+          @for (c of categories(); track c.id) { <mat-option [value]="c.id">{{ c.name }}</mat-option> }
+        </mat-select>
+        <mat-error>Choose a category</mat-error>
+      </mat-form-field>
+      <mat-form-field class="full-width">
+        <mat-label>What do you need done?</mat-label>
+        <input matInput formControlName="title" placeholder="e.g. Fix a leaking kitchen tap" />
+        <mat-error>Add a short title</mat-error>
+      </mat-form-field>
+      <mat-form-field class="full-width">
+        <mat-label>Details</mat-label>
+        <textarea matInput formControlName="description" rows="4" placeholder="Size of the job, access, materials…"></textarea>
+        <mat-error>Describe the job</mat-error>
+      </mat-form-field>
+
+      <h2 class="section-title">Where</h2>
+      <mat-form-field class="full-width">
+        <mat-label>Address</mat-label>
+        <input matInput formControlName="line1" autocomplete="street-address" />
+        <mat-hint>Only the provider you book sees the full address</mat-hint>
+        <mat-error>Address is required</mat-error>
+      </mat-form-field>
+      <div class="two-col">
+        <mat-form-field>
+          <mat-label>City</mat-label>
+          <input matInput formControlName="city" autocomplete="address-level2" />
+          <mat-error>City is required</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Postal code</mat-label>
+          <input matInput formControlName="postalCode" autocomplete="postal-code" />
+        </mat-form-field>
+      </div>
+      <button mat-stroked-button type="button" (click)="locate()" [disabled]="locating()">
+        <mat-icon>{{ located() ? 'check_circle' : 'my_location' }}</mat-icon>
+        {{ located() ? 'Location added' : locating() ? 'Locating…' : 'Add my location so nearby pros see it' }}
+      </button>
+
+      <h2 class="section-title">When and budget</h2>
+      <div class="two-col">
+        <mat-form-field>
+          <mat-label>Preferred date</mat-label>
+          <input matInput type="date" formControlName="preferredDate" />
+        </mat-form-field>
+        <span></span>
+        <mat-form-field>
+          <mat-label>Budget from</mat-label>
+          <input matInput type="number" formControlName="budgetMin" min="0" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Budget to</mat-label>
+          <input matInput type="number" formControlName="budgetMax" min="0" />
+        </mat-form-field>
+      </div>
+
+      @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+      <button mat-flat-button class="full-width submit" type="submit" [disabled]="busy()">Post job</button>
+    </form>
+  </mat-card-content>
+</mat-card>

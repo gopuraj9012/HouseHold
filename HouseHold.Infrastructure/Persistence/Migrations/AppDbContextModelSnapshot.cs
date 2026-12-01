@@ -193,6 +193,9 @@ namespace HouseHold.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("AddressId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("AssignedProviderId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<decimal?>("BudgetMax")
                         .HasPrecision(12, 2)
                         .HasColumnType("decimal(12,2)");
@@ -206,6 +209,9 @@ namespace HouseHold.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid>("ClientId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -233,6 +239,8 @@ namespace HouseHold.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AddressId");
+
+                    b.HasIndex("AssignedProviderId");
 
                     b.HasIndex("CategoryId");
 
@@ -813,11 +821,13 @@ namespace HouseHold.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("HouseHold.Domain.Entities.Conversation", b =>
                 {
-                    b.HasOne("HouseHold.Domain.Entities.Job", null)
+                    b.HasOne("HouseHold.Domain.Entities.Job", "Job")
                         .WithMany()
                         .HasForeignKey("JobId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
+
+                    b.Navigation("Job");
                 });
 
             modelBuilder.Entity("HouseHold.Domain.Entities.Job", b =>
@@ -906,7 +916,7 @@ namespace HouseHold.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("HouseHold.Domain.Entities.Quote", b =>
                 {
-                    b.HasOne("HouseHold.Domain.Entities.Job", null)
+                    b.HasOne("HouseHold.Domain.Entities.Job", "Job")
                         .WithMany("Quotes")
                         .HasForeignKey("JobId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -917,6 +927,8 @@ namespace HouseHold.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ProviderId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
+
+                    b.Navigation("Job");
                 });
 
             modelBuilder.Entity("HouseHold.Domain.Entities.Report", b =>

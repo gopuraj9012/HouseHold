@@ -37,6 +37,18 @@ docker compose up --build
 
 Then open http://localhost:8080. SQL Server is exposed on `localhost,14333` (user `sa`, password `Dev_Passw0rd!` unless you set `SQL_SA_PASSWORD`).
 
+## Demo accounts (Development)
+
+When `Seed:DemoAccounts` is on (it is in `appsettings.Development.json`), the API creates these on start. Password for all: `Demo@12345`.
+
+| Email | Role |
+| --- | --- |
+| `client@household.local` | Client |
+| `provider@household.local` | Provider, approved, all categories, based in Bengaluru |
+| `admin@household.local` | Admin (approves providers) |
+
+Free providers can send 10 quotes a month (`Marketplace:FreeQuotesPerMonth`).
+
 ## Tests
 
 ```bash
@@ -52,6 +64,18 @@ cd household.client && npx ng test --watch=false
 | POST | `/api/auth/login` | Returns a JWT |
 | GET | `/api/auth/me` | Current user (needs a token) |
 | GET | `/api/categories` | Active service categories |
+| GET | `/api/providers?categoryId&lat&lng&radiusKm` | Approved providers, nearest and best rated first |
+| GET/PUT | `/api/providers/me` | Provider's own profile: services, radius, location |
+| GET | `/api/providers/{id}` · `/reviews` | Public profile and reviews |
+| POST | `/api/jobs` | Client posts a job |
+| GET | `/api/jobs/mine` · `/api/jobs/{id}` | Client's jobs, job detail |
+| GET | `/api/jobs/{id}/quotes` | Quotes on a job (client) |
+| POST | `/api/jobs/quotes/{id}/accept` · `/api/jobs/{id}/cancel` · `/api/jobs/{id}/review` | Book, cancel, review |
+| GET | `/api/jobs/open` · `/api/jobs/assigned` · `/api/jobs/quotes/mine` | Provider's job feed, booked jobs, quotes |
+| POST | `/api/jobs/{id}/quotes` · `/api/jobs/quotes/{id}/withdraw` · `/api/jobs/{id}/complete` | Quote, withdraw, complete |
+| GET/POST | `/api/conversations` · `/{id}/messages` · `/{id}/read` | Chat per job |
+| WS | `/hubs/chat` | Live `message` and `jobUpdated` events (SignalR) |
+| GET/POST | `/api/admin/providers/pending` · `/{id}/approve` · `/{id}/reject` | Provider approval (admin) |
 | GET | `/health` | Health check |
 | GET | `/openapi/v1.json` | OpenAPI document (Development only) |
 

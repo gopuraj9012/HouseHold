@@ -1,0 +1,54 @@
+<mat-card class="form-card wide" appearance="outlined">
+  <mat-card-content>
+    <h1 class="page-title">My provider profile</h1>
+    @if (profile(); as p) {
+      <p class="status-line" [class]="'status-' + p.approvalStatus.toLowerCase()">
+        @switch (p.approvalStatus) {
+          @case ('Approved') { Approved. You can browse jobs and send quotes. }
+          @case ('Rejected') { Your profile was not approved. Contact support to find out more. }
+          @default { Waiting for admin approval. Complete your profile so we can review it. }
+        }
+      </p>
+    }
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <h2 class="section-title">Services I offer</h2>
+      <div class="checks">
+        @for (c of categories(); track c.id) {
+          <mat-checkbox [checked]="selected().has(c.id)" (change)="toggle(c.id, $event.checked)">{{ c.name }}</mat-checkbox>
+        }
+      </div>
+
+      <mat-form-field class="full-width">
+        <mat-label>About me</mat-label>
+        <textarea matInput formControlName="bio" rows="3" placeholder="Your skills, tools, languages…"></textarea>
+      </mat-form-field>
+      <div class="two-col">
+        <mat-form-field>
+          <mat-label>Years of experience</mat-label>
+          <input matInput type="number" formControlName="yearsOfExperience" min="0" max="60" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Service radius (km)</mat-label>
+          <input matInput type="number" formControlName="serviceRadiusKm" min="1" max="200" />
+        </mat-form-field>
+      </div>
+
+      <h2 class="section-title">Where I work from</h2>
+      <button mat-stroked-button type="button" (click)="locate()"><mat-icon>my_location</mat-icon> Use my current location</button>
+      <div class="two-col top-gap">
+        <mat-form-field>
+          <mat-label>Latitude</mat-label>
+          <input matInput type="number" formControlName="latitude" step="0.0001" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Longitude</mat-label>
+          <input matInput type="number" formControlName="longitude" step="0.0001" />
+        </mat-form-field>
+      </div>
+
+      @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+      @if (saved()) { <p class="success" role="status">Profile saved.</p> }
+      <button mat-flat-button class="full-width submit" type="submit" [disabled]="busy()">Save profile</button>
+    </form>
+  </mat-card-content>
+</mat-card>

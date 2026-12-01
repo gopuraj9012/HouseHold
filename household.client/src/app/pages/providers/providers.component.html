@@ -1,0 +1,45 @@
+<h1 class="page-title">{{ categoryName() ?? 'All' }} providers</h1>
+
+<div class="toolbar-row">
+  <mat-form-field class="grow" subscriptSizing="dynamic">
+    <mat-label>Category</mat-label>
+    <mat-select [value]="categoryId() ?? ''" (selectionChange)="pick($event.value)">
+      <mat-option value="">All categories</mat-option>
+      @for (c of categories(); track c.id) { <mat-option [value]="c.id">{{ c.name }}</mat-option> }
+    </mat-select>
+  </mat-form-field>
+  <button mat-stroked-button (click)="useLocation()">
+    <mat-icon>my_location</mat-icon> {{ near() ? 'Near you' : 'Use my location' }}
+  </button>
+</div>
+
+@if (error()) { <p class="error">{{ error() }}</p> }
+
+@if (providers() === null) {
+  <p>Loading…</p>
+} @else if (providers()!.length === 0) {
+  <p class="muted">No approved providers here yet. Post a job and providers will send you quotes.</p>
+  <a mat-flat-button routerLink="/jobs/new">Post a job</a>
+} @else {
+  <div class="card-list">
+    @for (p of providers(); track p.id) {
+      <mat-card appearance="outlined" class="clickable" [routerLink]="['/providers', p.id]">
+        <mat-card-content>
+          <div class="row-between">
+            <strong>{{ p.fullName }}</strong>
+            @if (p.isPremium) { <span class="badge premium">Premium</span> }
+          </div>
+          <div class="muted">
+            ★ {{ p.reviewCount ? p.avgRating.toFixed(1) : 'New' }}
+            @if (p.reviewCount) { ({{ p.reviewCount }}) }
+            · {{ p.yearsOfExperience }} yrs
+            @if (p.distanceKm !== null) { · {{ p.distanceKm }} km away }
+          </div>
+          <mat-chip-set class="chips">
+            @for (c of p.categories; track c.id) { <mat-chip disabled>{{ c.name }}</mat-chip> }
+          </mat-chip-set>
+        </mat-card-content>
+      </mat-card>
+    }
+  </div>
+}

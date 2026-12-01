@@ -8,3 +8,39 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; background:
 .role-toggle { display: flex; margin-bottom: 16px; }
 .role-toggle .half { flex: 1; }
 .submit { margin-top: 16px; }
+.muted { color: #5f6368; }
+.success { color: #1e7d32; }
+.pre { white-space: pre-wrap; }
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.toolbar-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.grow { flex: 1; min-width: 200px; }
+.card-list { display: grid; gap: 12px; }
+.clickable { cursor: pointer; }
+.clickable:hover { border-color: #005cbb; }
+.spaced { margin: 16px 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.section-title { font-size: 1.15rem; font-weight: 500; margin: 24px 0 12px; }
+.form-card.wide { max-width: 640px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+@media (max-width: 499px) { .two-col { grid-template-columns: 1fr; } }
+.top-gap { margin-top: 12px; }
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); margin-bottom: 16px; }
+.chips { margin-top: 8px; }
+.meta { margin-top: 8px; }
+.price { font-size: 1.1rem; }
+.badge { display: inline-block; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: #eceff1; color: #37474f; white-space: nowrap; }
+.badge.premium { background: #fff3cd; color: #7a5b00; }
+.badge.unread { background: #005cbb; color: #fff; }
+.status-open, .status-sent, .status-pending { color: #005cbb; }
+.badge.status-open { background: #e3edfb; }
+.status-booked, .status-accepted, .status-completed, .status-approved { color: #1e7d32; }
+.badge.status-booked, .badge.status-completed, .badge.status-accepted { background: #e5f4e7; }
+.status-cancelled, .status-declined, .status-withdrawn, .status-rejected { color: #8a8f94; }
+.status-line { font-weight: 500; }
+.notice { background: #fff8e1; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.tile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 12px; border: 1px solid #c4c7c5; border-radius: 12px; background: #fff; color: inherit; text-decoration: none; text-align: center; }
+.tile:hover { border-color: #005cbb; }
+.tile mat-icon { font-size: 32px; width: 32px; height: 32px; color: #005cbb; }
+.stars { display: flex; gap: 4px; margin-bottom: 8px; color: #f5a623; }
+.tab-body { padding-top: 16px; }
