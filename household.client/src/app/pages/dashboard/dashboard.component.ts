@@ -40,11 +40,15 @@ import { Provider } from '../../core/models';
             <a class="tile" routerLink="/my-work"><mat-icon>work</mat-icon><span>My work and quotes</span></a>
             <a class="tile" routerLink="/messages"><mat-icon>chat</mat-icon><span>Messages</span></a>
             <a class="tile" routerLink="/profile"><mat-icon>person</mat-icon><span>My profile</span></a>
+            <a class="tile" routerLink="/premium"><mat-icon>workspace_premium</mat-icon><span>{{ profile()?.isPremium ? 'Premium' : 'Go Premium' }}</span></a>
           </div>
         }
         @case ('Admin') {
           <div class="tiles">
-            <a class="tile" routerLink="/admin/approvals"><mat-icon>verified_user</mat-icon><span>Approve providers</span></a>
+            <a class="tile" routerLink="/admin" [queryParams]="{ tab: 'overview' }"><mat-icon>insights</mat-icon><span>Overview</span></a>
+            <a class="tile" routerLink="/admin" [queryParams]="{ tab: 'providers' }"><mat-icon>verified_user</mat-icon><span>Approve providers</span></a>
+            <a class="tile" routerLink="/admin" [queryParams]="{ tab: 'reports' }"><mat-icon>flag</mat-icon><span>Reports</span></a>
+            <a class="tile" routerLink="/admin" [queryParams]="{ tab: 'users' }"><mat-icon>group</mat-icon><span>Users</span></a>
           </div>
         }
       }

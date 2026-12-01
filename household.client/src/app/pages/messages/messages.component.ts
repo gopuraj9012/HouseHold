@@ -7,6 +7,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { openReport } from '../../shared/report-dialog.component';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { problemMessage } from '../../core/errors';
@@ -53,6 +56,16 @@ export class MessagesComponent implements OnInit {
       }
       this.loadConversations();
     });
+  }
+
+  private readonly dialog = inject(MatDialog);
+  private readonly snack = inject(MatSnackBar);
+
+  protected reportUser(c: Conversation): void {
+    openReport(this.dialog, this.snack, { targetType: 'User', targetId: c.otherUserId, label: c.otherName });
+  }
+  protected reportMessage(m: ChatMessage): void {
+    openReport(this.dialog, this.snack, { targetType: 'Message', targetId: m.id, label: 'this message' });
   }
 
   protected mine(m: ChatMessage): boolean { return m.senderId === this.auth.user()?.id; }

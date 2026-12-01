@@ -3,7 +3,10 @@
 } @else if (job(); as j) {
   <div class="row-between">
     <h1 class="page-title">{{ j.title }}</h1>
-    <span class="badge" [class]="'status-' + j.status.toLowerCase()">{{ label[j.status] }}</span>
+    <span>
+      @if (j.paidAt) { <span class="badge paid">Paid</span> }
+      <span class="badge" [class]="'status-' + j.status.toLowerCase()">{{ label[j.status] }}</span>
+    </span>
   </div>
   <p class="muted">
     {{ j.categoryName }} · {{ j.addressLine ? j.addressLine + ', ' : '' }}{{ j.city }}
@@ -16,7 +19,20 @@
 
   <!-- Client view -->
   @if (isOwner()) {
-    @if (j.status === 'Open' || j.status === 'Booked') {
+    @if (canPay()) {
+      <mat-card appearance="outlined" class="spaced pay-card">
+        <mat-card-content class="row-between">
+          <div>
+            <strong>Pay {{ acceptedQuote() ? price(acceptedQuote()!) : '' }}</strong>
+            <div class="muted small">Pay securely in the app. {{ j.currency === 'INR' ? 'UPI, cards and netbanking via Razorpay.' : 'Cards via Stripe.' }}</div>
+          </div>
+          <button mat-flat-button (click)="pay()" [disabled]="busy()"><mat-icon>lock</mat-icon> Pay now</button>
+        </mat-card-content>
+      </mat-card>
+    } @else if (j.paidAt) {
+      <p class="success">Paid on {{ j.paidAt | date: 'medium' }}.</p>
+    }
+    @if ((j.status === 'Open' || j.status === 'Booked') && !j.paidAt) {
       <button mat-stroked-button (click)="cancel()" [disabled]="busy()">Cancel job</button>
     }
 
@@ -43,6 +59,9 @@
               @if (q.conversationId) {
                 <button mat-stroked-button (click)="openChat(q.conversationId)"><mat-icon>chat</mat-icon> Chat</button>
               }
+              <button mat-button class="report-btn" (click)="report('User', q.providerId, q.providerName)">
+                <mat-icon>flag</mat-icon> Report
+              </button>
             </div>
           </mat-card-content>
         </mat-card>
@@ -118,9 +137,15 @@
         </mat-card-content>
       </mat-card>
     }
-    @if (isAssigned() && (j.status === 'Booked' || j.status === 'InProgress')) {
-      <button mat-flat-button (click)="complete()" [disabled]="busy()"><mat-icon>task_alt</mat-icon> Mark job completed</button>
+    @if (isAssigned()) {
+      <p [class]="j.paidAt ? 'success' : 'muted'">{{ j.paidAt ? 'The client has paid for this job.' : 'Not paid yet.' }}</p>
     }
+    <div class="actions">
+      @if (isAssigned() && (j.status === 'Booked' || j.status === 'InProgress')) {
+        <button mat-flat-button (click)="complete()" [disabled]="busy()"><mat-icon>task_alt</mat-icon> Mark job completed</button>
+      }
+      <button mat-button class="report-btn" (click)="report('Job', j.id, 'this job')"><mat-icon>flag</mat-icon> Report job</button>
+    </div>
   }
 } @else {
   <p>Loading…</p>

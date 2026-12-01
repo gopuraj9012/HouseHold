@@ -38,6 +38,26 @@ public static class TestHelpers
         return p;
     }
 
+    /// <summary>Signs up a user, promotes them to admin in the database and signs in again for an admin token.</summary>
+    public static async Task<HttpClient> Admin(this ApiFactory f)
+    {
+        var email = $"admin-{Guid.NewGuid():N}@example.com";
+        var http = f.CreateClient();
+        (await http.PostAsJsonAsync("/api/auth/register", new
+        {
+            email, password = "Secret123", fullName = "Test Admin", countryCode = "IN", role = "Client",
+        })).EnsureSuccessStatusCode();
+        using (var scope = f.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.Users.Single(u => u.Email == email).Role = UserRole.Admin;
+            await db.SaveChangesAsync();
+        }
+        var auth = await (await http.PostAsJsonAsync("/api/auth/login", new { email, password = "Secret123" })).Read<AuthResponse>();
+        http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth.AccessToken);
+        return http;
+    }
+
     public static async Task<T> Read<T>(this HttpResponseMessage res)
     {
         if (!res.IsSuccessStatusCode)

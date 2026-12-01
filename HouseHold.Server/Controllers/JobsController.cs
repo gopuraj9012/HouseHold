@@ -35,7 +35,8 @@ public class JobsController(AppDbContext db, IHubContext<ChatHub> hub, IConfigur
         Guid Id, Guid ClientId, string ClientName, Guid CategoryId, string CategoryName, string Title, string Description,
         string City, string? AddressLine, double? Latitude, double? Longitude, DateOnly? PreferredDate,
         decimal? BudgetMin, decimal? BudgetMax, string Currency, string Status, Guid? AssignedProviderId,
-        int QuoteCount, bool HasReview, DateTime CreatedAt, double? DistanceKm, QuoteDto? MyQuote);
+        int QuoteCount, bool HasReview, DateTime CreatedAt, double? DistanceKm, QuoteDto? MyQuote,
+        DateTime? PaidAt, Guid? ReviewId);
 
     public record QuoteDto(
         Guid Id, Guid JobId, Guid ProviderId, string ProviderName, decimal ProviderRating, int ProviderReviewCount,
@@ -283,7 +284,7 @@ public class JobsController(AppDbContext db, IHubContext<ChatHub> hub, IConfigur
             j.Address.Line1,
             j.Address.Location,
             QuoteCount = j.Quotes.Count(q => q.Status != QuoteStatus.Withdrawn),
-            HasReview = db.Reviews.Any(r => r.JobId == j.Id),
+            ReviewId = db.Reviews.Where(r => r.JobId == j.Id).Select(r => (Guid?)r.Id).FirstOrDefault(),
             MyQuoteId = j.Quotes.Where(q => q.ProviderId == uid).Select(q => (Guid?)q.Id).FirstOrDefault(),
         }).AsNoTracking().ToListAsync();
 
@@ -293,9 +294,10 @@ public class JobsController(AppDbContext db, IHubContext<ChatHub> hub, IConfigur
         return rows.Select(r => new JobDto(
             r.Job.Id, r.Job.ClientId, r.ClientName, r.Job.CategoryId, r.CategoryName, r.Job.Title, r.Job.Description,
             r.City, r.Line1, r.Location?.Y, r.Location?.X, r.Job.PreferredDate, r.Job.BudgetMin, r.Job.BudgetMax,
-            r.Job.Currency, r.Job.Status.ToString(), r.Job.AssignedProviderId, r.QuoteCount, r.HasReview, r.Job.CreatedAt,
+            r.Job.Currency, r.Job.Status.ToString(), r.Job.AssignedProviderId, r.QuoteCount, r.ReviewId != null, r.Job.CreatedAt,
             Geo.DistanceKm(origin, r.Location),
-            r.MyQuoteId is { } qid && myQuotes.TryGetValue(qid, out var mq) ? mq : null)).ToList();
+            r.MyQuoteId is { } qid && myQuotes.TryGetValue(qid, out var mq) ? mq : null,
+            r.Job.PaidAt, r.ReviewId)).ToList();
     }
 
     private Task<List<QuoteDto>> ProjectQuotes(IQueryable<Quote> quotes) =>

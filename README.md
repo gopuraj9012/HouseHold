@@ -10,7 +10,7 @@ A marketplace that connects people who need household services (home repairs, cl
 | API | ASP.NET Core 10, Identity + JWT (`HouseHold.Server`) |
 | Layers | `HouseHold.Domain`, `HouseHold.Application`, `HouseHold.Infrastructure` |
 | Database | SQL Server, EF Core 10 migrations |
-| Payments | Razorpay for India, Stripe elsewhere (coming in step 4) |
+| Payments | Razorpay for India, Stripe elsewhere |
 
 ## Run it
 
@@ -45,9 +45,26 @@ When `Seed:DemoAccounts` is on (it is in `appsettings.Development.json`), the AP
 | --- | --- |
 | `client@household.local` | Client |
 | `provider@household.local` | Provider, approved, all categories, based in Bengaluru |
-| `admin@household.local` | Admin (approves providers) |
+| `admin@household.local` | Admin (full admin panel at `/admin`) |
 
-Free providers can send 10 quotes a month (`Marketplace:FreeQuotesPerMonth`).
+Free providers can send 10 quotes a month (`Marketplace:FreeQuotesPerMonth`). Premium (₹499 or $9 for 30 days) removes the limit and ranks the provider first.
+
+## Payments
+
+Clients pay for a booked job in the app; the platform keeps `Marketplace:CommissionPercent` (10%). Users in India pay through Razorpay, everyone else through Stripe Checkout. The server always verifies a payment with the gateway (Razorpay signature, Stripe session lookup) before marking it paid, and signed webhooks confirm it too.
+
+Without keys, Development uses a **simulated gateway** (`Payments:AllowSimulated`) so the whole flow works locally. To use real test keys, store them as user secrets, never in a file in the repo:
+
+```bash
+cd HouseHold.Server
+dotnet user-secrets set "Payments:Razorpay:KeyId" "rzp_test_..."
+dotnet user-secrets set "Payments:Razorpay:KeySecret" "..."
+dotnet user-secrets set "Payments:Razorpay:WebhookSecret" "..."
+dotnet user-secrets set "Payments:Stripe:SecretKey" "sk_test_..."
+dotnet user-secrets set "Payments:Stripe:WebhookSecret" "whsec_..."
+```
+
+Webhook URLs: `https://<your-host>/api/payments/webhooks/razorpay` (events `payment.captured`, `order.paid`) and `/api/payments/webhooks/stripe` (event `checkout.session.completed`). Set `App:PublicUrl` in production so Stripe returns users to the right site.
 
 ## Tests
 
@@ -56,7 +73,7 @@ dotnet test HouseHold.Backend.slnf
 cd household.client && npx ng test --watch=false
 ```
 
-## API so far
+## API
 
 | Method | Path | What it does |
 | --- | --- | --- |
@@ -75,7 +92,20 @@ cd household.client && npx ng test --watch=false
 | POST | `/api/jobs/{id}/quotes` · `/api/jobs/quotes/{id}/withdraw` · `/api/jobs/{id}/complete` | Quote, withdraw, complete |
 | GET/POST | `/api/conversations` · `/{id}/messages` · `/{id}/read` | Chat per job |
 | WS | `/hubs/chat` | Live `message` and `jobUpdated` events (SignalR) |
-| GET/POST | `/api/admin/providers/pending` · `/{id}/approve` · `/{id}/reject` | Provider approval (admin) |
+| POST | `/api/payments/jobs/{jobId}/checkout` | Client starts paying for a booked job |
+| GET/POST | `/api/payments/premium` · `/premium/checkout` | Provider's Premium status and purchase |
+| POST | `/api/payments/{id}/confirm` | Verify a payment with the gateway after checkout |
+| GET | `/api/payments/mine` | Payments made, and income for providers |
+| POST | `/api/payments/webhooks/{razorpay\|stripe}` | Signed gateway webhooks |
+| POST | `/api/reports` | Report a user, job, review or message |
+| GET | `/api/admin/stats` | Admin overview |
+| GET/POST | `/api/admin/users` · `/{id}/suspend` · `/{id}/unsuspend` | Users; suspension takes effect immediately |
+| GET/POST | `/api/admin/providers?status` · `/{id}/approve` · `/{id}/reject` | Provider approval |
+| GET/POST | `/api/admin/jobs?status` · `/{id}/cancel` | Jobs; take down unpaid jobs |
+| GET/POST | `/api/admin/reviews?hidden` · `/{id}/hide` · `/{id}/unhide` | Hidden reviews don't count toward ratings |
+| GET/POST | `/api/admin/reports?status` · `/{id}/resolve` · `/{id}/dismiss` | Report queue |
+| GET/POST/PUT | `/api/admin/categories` · `/{id}` | Add, rename, show or hide categories |
+| GET | `/api/admin/payments?status` | All payments |
 | GET | `/health` | Health check |
 | GET | `/openapi/v1.json` | OpenAPI document (Development only) |
 

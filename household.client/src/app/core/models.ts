@@ -15,6 +15,7 @@ export interface Provider {
   isPremium: boolean;
   categories: CategoryRef[];
   distanceKm: number | null;
+  premiumUntil: string | null;
 }
 
 export interface Review { id: string; rating: number; comment: string | null; clientName: string; createdAt: string; }
@@ -63,6 +64,8 @@ export interface Job {
   createdAt: string;
   distanceKm: number | null;
   myQuote: Quote | null;
+  paidAt: string | null;
+  reviewId: string | null;
 }
 
 export interface CreateJob {
@@ -93,4 +96,128 @@ export interface ChatMessage {
   body: string;
   createdAt: string;
   readAt: string | null;
+}
+
+// Payments
+export interface RazorpayCheckout { keyId: string; orderId: string; amount: number; currency: string; name: string; email: string; }
+
+export interface Checkout {
+  paymentId: string;
+  gateway: 'Razorpay' | 'Stripe' | 'Simulated';
+  amount: number;
+  currency: string;
+  description: string;
+  redirectUrl: string | null;
+  razorpay: RazorpayCheckout | null;
+}
+
+export interface Payment {
+  id: string;
+  purpose: 'Job' | 'Premium';
+  jobId: string | null;
+  jobTitle: string | null;
+  gateway: string;
+  amount: number;
+  currency: string;
+  commission: number;
+  providerShare: number;
+  status: 'Pending' | 'Succeeded' | 'Failed' | 'Refunded';
+  createdAt: string;
+  paidAt: string | null;
+}
+
+export interface PremiumInfo {
+  isPremium: boolean;
+  premiumUntil: string | null;
+  price: number;
+  currency: string;
+  days: number;
+  freeQuotesPerMonth: number;
+}
+
+export type ReportTarget = 'User' | 'Job' | 'Review' | 'Message';
+
+// Admin
+export interface MoneyTotal { currency: string; gross: number; commission: number; }
+
+export interface AdminStats {
+  clients: number;
+  providers: number;
+  pendingProviders: number;
+  suspendedUsers: number;
+  openJobs: number;
+  bookedJobs: number;
+  completedJobs: number;
+  openReports: number;
+  premiumProviders: number;
+  revenue: MoneyTotal[];
+}
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  fullName: string;
+  role: 'Client' | 'Provider' | 'Admin';
+  status: 'Active' | 'Suspended';
+  countryCode: string;
+  createdAt: string;
+  approvalStatus: string | null;
+  isPremium: boolean;
+}
+
+export interface AdminJob {
+  id: string;
+  title: string;
+  categoryName: string;
+  city: string;
+  clientName: string;
+  providerName: string | null;
+  status: JobStatus;
+  budgetMax: number | null;
+  currency: string;
+  quoteCount: number;
+  isPaid: boolean;
+  createdAt: string;
+}
+
+export interface AdminReview {
+  id: string;
+  jobId: string;
+  jobTitle: string;
+  providerId: string;
+  providerName: string;
+  clientName: string;
+  rating: number;
+  comment: string | null;
+  isHidden: boolean;
+  createdAt: string;
+}
+
+export interface AdminReport {
+  id: string;
+  targetType: ReportTarget;
+  targetId: string;
+  targetSummary: string;
+  reason: string;
+  reporterName: string;
+  status: 'Open' | 'Resolved' | 'Dismissed';
+  adminNote: string | null;
+  createdAt: string;
+  resolvedAt: string | null;
+}
+
+export interface AdminCategory { id: string; name: string; slug: string; isActive: boolean; providerCount: number; jobCount: number; }
+
+export interface AdminPayment {
+  id: string;
+  purpose: 'Job' | 'Premium';
+  payerName: string;
+  jobTitle: string | null;
+  gateway: string;
+  amount: number;
+  currency: string;
+  commission: number;
+  status: string;
+  createdAt: string;
+  paidAt: string | null;
 }

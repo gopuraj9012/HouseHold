@@ -39,6 +39,14 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                     ctx.Token = token;
                 return Task.CompletedTask;
             },
+            // A suspended account loses access straight away, not only when its token expires.
+            OnTokenValidated = async ctx =>
+            {
+                if (!Guid.TryParse(ctx.Principal?.FindFirst("sub")?.Value, out var uid)) { ctx.Fail("No user."); return; }
+                var db = ctx.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+                var active = await db.Users.AsNoTracking().AnyAsync(u => u.Id == uid && u.Status == HouseHold.Domain.Enums.UserStatus.Active);
+                if (!active) ctx.Fail("Account is suspended.");
+            },
         };
     });
 builder.Services.AddAuthorization();
@@ -50,6 +58,8 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
 builder.Services.AddControllers();
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<IUserIdProvider, SubUserIdProvider>();
+builder.Services.AddScoped<PaymentService>();
+builder.Services.AddHostedService<PremiumExpiryService>();
 builder.Services.AddHealthChecks();
 builder.Services.AddOpenApi();
 
